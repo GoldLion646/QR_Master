@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@layer base {
+  * {
+    @apply box-border;
+  }
+
+  html,
+  body {
+    @apply max-w-screen overflow-x-hidden antialiased;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+      'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+      sans-serif;
+  }
+
+  a {
+    @apply text-inherit no-underline;
+  }
+
+  button {
+    @apply cursor-pointer border-none bg-none;
+    font-family: inherit;
+  }
+
+  /* Premium Digital Theme - Dark Cyan & Hot Pink */
+  :root {
+    --color-primary: #008B8B;
+    --color-primary-light: #20A9A9;
+    --color-primary-dark: #006060;
+    --color-accent: #FF1493;
+    --color-accent-light: #FF69B4;
+    --color-accent-dark: #C71585;
+    --color-secondary: #5A7C8C;
+    --color-success: #00D9A3;
+    --color-warning: #FFB800;
+    --color-error: #FF4757;
+    --color-neutral-50: #F5F7FA;
+    --color-neutral-100: #E8ECEF;
+    --color-neutral-200: #D6DDE5;
+    --color-neutral-300: #C4CCDB;
+    --color-neutral-400: #9BA8B8;
+    --color-neutral-500: #6B7C90;
+    --color-neutral-600: #4A5568;
+    --color-neutral-700: #2D3748;
+    --color-neutral-800: #1A202C;
+    --color-neutral-900: #0F1419;
+  }
+
+  @theme inline {
+    --color-primary: var(--color-primary);
+    --color-primary-light: var(--color-primary-light);
+    --color-primary-dark: var(--color-primary-dark);
+    --color-accent: var(--color-accent);
+    --color-accent-light: var(--color-accent-light);
+    --color-accent-dark: var(--color-accent-dark);
+    --color-secondary: var(--color-secondary);
+    --color-success: var(--color-success);
+    --color-warning: var(--color-warning);
+    --color-error: var(--color-error);
+    --color-neutral-50: var(--color-neutral-50);
+    --color-neutral-100: var(--color-neutral-100);
+    --color-neutral-200: var(--color-neutral-200);
+    --color-neutral-300: var(--color-neutral-300);
+    --color-neutral-400: var(--color-neutral-400);
+    --color-neutral-500: var(--color-neutral-500);
+    --color-neutral-600: var(--color-neutral-600);
+    --color-neutral-700: var(--color-neutral-700);
+    --color-neutral-800: var(--color-neutral-800);
+    --color-neutral-900: var(--color-neutral-900);
+  }
+}
+
+@layer components {
+  .heading-xl {
+    @apply text-4xl font-bold tracking-tight text-neutral-900;
+  }
+
+  .heading-lg {
+    @apply text-3xl font-bold tracking-tight text-neutral-900;
+  }
+
+  .heading-md {
+    @apply text-2xl font-semibold tracking-tight text-neutral-900;
+  }
+
+  .heading-sm {
+    @apply text-xl font-semibold tracking-tight text-neutral-900;
+  }
+
+  .body-lg {
+    @apply text-lg leading-relaxed text-neutral-600;
+  }
+
+  .body-md {
+    @apply text-base leading-relaxed text-neutral-600;
+  }
+
+  .body-sm {
+    @apply text-sm leading-relaxed text-neutral-600;
+  }
+
+  .label-text {
+    @apply text-sm font-medium text-neutral-700;
+  }
+}

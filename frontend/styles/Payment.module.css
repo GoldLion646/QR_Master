@@ -1,0 +1,13 @@
+/* Payment module styles - primarily using Tailwind in components */
+.container {
+  padding: 0 2rem;
+  min-height: 100vh;
+}
+
+.main {
+  min-height: 100vh;
+  padding: 4rem 0;
+  max-width: 800px;
+  margin: 0 auto;
+}
+

@@ -1,0 +1,8 @@
+/* QR Code Display - styles applied via Tailwind in components */
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+}
+

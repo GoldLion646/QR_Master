@@ -1,0 +1,21 @@
+/* Payment buttons - styles applied via Tailwind in components */
+.container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  margin: 2rem 0;
+}
+
+.paymentButton {
+  padding: 2rem 1rem;
+  cursor: pointer;
+}
+
+.icon {
+  margin-bottom: 0.5rem;
+}
+
+.name {
+  font-weight: 600;
+}
+

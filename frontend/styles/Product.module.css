@@ -1,0 +1,53 @@
+/* Product Page - styles applied via Tailwind in components */
+.container {
+  padding: 0 2rem;
+  min-height: 100vh;
+}
+
+.main {
+  min-height: 100vh;
+  padding: 4rem 0;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.backLink {
+  display: inline-block;
+  margin-bottom: 2rem;
+}
+
+.productContainer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  margin: 3rem 0;
+}
+
+.productImage {
+  display: block;
+}
+
+.qrSection {
+  display: flex;
+  flex-direction: column;
+}
+
+.qrCode {
+  margin: 2rem 0;
+}
+
+.actionSection {
+  margin-top: 3rem;
+}
+
+.checkoutButton {
+  display: inline-block;
+}
+
+@media (max-width: 768px) {
+  .productContainer {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
