@@ -84,7 +84,9 @@ export default function PaymentPage() {
   const [customerEmail, setCustomerEmail] = useState('');
 
   useEffect(() => {
-    if (id) fetchProduct();
+    if (id) {
+      fetchProduct();
+    }
   }, [id]);
 
   const fetchProduct = async () => {

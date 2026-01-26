@@ -69,7 +69,7 @@ export default function ProductPage() {
     );
   }
 
-  const qrData = `${typeof window !== 'undefined' ? window.location.origin : ''}/product/${id}`;
+  const qrData = `${typeof window !== 'undefined' ? window.location.origin : ''}/pay/${id}`;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-neutral-900 via-neutral-800 to-neutral-900">
