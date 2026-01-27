@@ -24,6 +24,10 @@ const productSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  images: {
+    type: [String],
+    default: []
+  },
   qrCode: {
     type: String,
     unique: true

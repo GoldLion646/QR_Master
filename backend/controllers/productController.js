@@ -51,41 +51,63 @@ exports.getProductByQR = async (req, res) => {
 // Create product
 exports.createProduct = async (req, res) => {
   try {
-    const { name, description, price, currency, image } = req.body;
+    const { name, description, price, currency, image, images: imagesJson } = req.body;
     
     // Validate required fields
     if (!name || !price) {
       return res.status(400).json({ error: 'Name and price are required' });
     }
     
-    // Handle file upload if present
-    let imageUrl = image || '';
-    if (req.file) {
-      try {
-        // Resize image to 290x170
-        const tempPath = req.file.path;
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        const resizedPath = path.join(path.dirname(tempPath), `product-${uniqueSuffix}.jpg`);
-        
-        await resizeImage(tempPath, resizedPath);
-        
-        const filename = path.basename(resizedPath);
-        const backendUrl = process.env.BACKEND_URL || 'http://localhost:5000';
-        imageUrl = `${backendUrl}/uploads/${filename}`;
-      } catch (error) {
-        console.error('Error processing image:', error);
-        // If resize fails, use original file
-        const backendUrl = process.env.BACKEND_URL || 'http://localhost:5000';
-        imageUrl = `${backendUrl}/uploads/${req.file.filename}`;
+    // Handle multiple file uploads if present
+    let imageUrls = [];
+    const backendUrl = process.env.BACKEND_URL || 'http://localhost:5000';
+    
+    if (req.files && req.files.length > 0) {
+      // Process each uploaded file
+      for (const file of req.files) {
+        try {
+          const tempPath = file.path;
+          const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+          const resizedPath = path.join(path.dirname(tempPath), `product-${uniqueSuffix}.jpg`);
+          
+          const finalPath = await resizeImage(tempPath, resizedPath);
+          
+          const filename = path.basename(finalPath);
+          imageUrls.push(`${backendUrl}/uploads/${filename}`);
+        } catch (error) {
+          console.error('Error processing image:', error);
+          // If resize fails, use original file
+          const originalExt = path.extname(file.originalname).toLowerCase();
+          const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+          const fallbackPath = path.join(path.dirname(file.path), `product-${uniqueSuffix}${originalExt || '.jpg'}`);
+          fs.copyFileSync(file.path, fallbackPath);
+          fs.unlinkSync(file.path);
+          imageUrls.push(`${backendUrl}/uploads/${path.basename(fallbackPath)}`);
+        }
       }
+    } else if (imagesJson) {
+      // Handle JSON array of image URLs from frontend
+      try {
+        const parsedImages = typeof imagesJson === 'string' ? JSON.parse(imagesJson) : imagesJson;
+        imageUrls = Array.isArray(parsedImages) ? parsedImages : [];
+      } catch (e) {
+        console.error('Error parsing images JSON:', e);
+      }
+    } else if (image) {
+      // Backward compatibility: single image
+      imageUrls = [image];
     }
+    
+    // Set primary image (first image) for backward compatibility
+    const primaryImage = imageUrls.length > 0 ? imageUrls[0] : '';
     
     const product = new Product({
       name,
       description: description || '',
       price: parseFloat(price),
       currency: currency || 'USD',
-      image: imageUrl,
+      image: primaryImage, // Backward compatibility
+      images: imageUrls,
       qrCode: '' // Will be set after saving
     });
     
@@ -113,41 +135,68 @@ exports.createProduct = async (req, res) => {
 // Update product
 exports.updateProduct = async (req, res) => {
   try {
-    const { name, description, price, currency, image, active } = req.body;
+    const { name, description, price, currency, image, images: imagesJson, active, existingImages } = req.body;
     
     const product = await Product.findById(req.params.id);
     if (!product) {
       return res.status(404).json({ error: 'Product not found' });
     }
     
-    // Handle file upload if present
-    let imageUrl = image;
-    if (req.file) {
-      try {
-        // Delete old image if it exists and is in uploads folder
-        if (product.image && (product.image.includes('/uploads/') || product.image.startsWith('/uploads/'))) {
-          const filename = product.image.split('/').pop();
-          const oldImagePath = path.join(__dirname, '..', 'uploads', filename);
-          if (fs.existsSync(oldImagePath)) {
-            fs.unlinkSync(oldImagePath);
-          }
+    const backendUrl = process.env.BACKEND_URL || 'http://localhost:5000';
+    let newImageUrls = [];
+    
+    // First, add existing images that user wants to keep
+    if (existingImages) {
+      // existingImages can be a single string or array of strings
+      if (Array.isArray(existingImages)) {
+        newImageUrls.push(...existingImages);
+      } else {
+        newImageUrls.push(existingImages);
+      }
+    }
+    
+    // Handle multiple file uploads if present
+    if (req.files && req.files.length > 0) {
+      // Process each uploaded file
+      for (const file of req.files) {
+        try {
+          const tempPath = file.path;
+          const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+          const resizedPath = path.join(path.dirname(tempPath), `product-${uniqueSuffix}.jpg`);
+          
+          const finalPath = await resizeImage(tempPath, resizedPath);
+          
+          const filename = path.basename(finalPath);
+          newImageUrls.push(`${backendUrl}/uploads/${filename}`);
+        } catch (error) {
+          console.error('Error processing image:', error);
+          // If resize fails, use original file
+          const originalExt = path.extname(file.originalname).toLowerCase();
+          const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+          const fallbackPath = path.join(path.dirname(file.path), `product-${uniqueSuffix}${originalExt || '.jpg'}`);
+          fs.copyFileSync(file.path, fallbackPath);
+          fs.unlinkSync(file.path);
+          newImageUrls.push(`${backendUrl}/uploads/${path.basename(fallbackPath)}`);
         }
-        
-        // Resize image to 290x170
-        const tempPath = req.file.path;
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        const resizedPath = path.join(path.dirname(tempPath), `product-${uniqueSuffix}.jpg`);
-        
-        await resizeImage(tempPath, resizedPath);
-        
-        const filename = path.basename(resizedPath);
-        const backendUrl = process.env.BACKEND_URL || 'http://localhost:5000';
-        imageUrl = `${backendUrl}/uploads/${filename}`;
-      } catch (error) {
-        console.error('Error processing image:', error);
-        // If resize fails, use original file
-        const backendUrl = process.env.BACKEND_URL || 'http://localhost:5000';
-        imageUrl = `${backendUrl}/uploads/${req.file.filename}`;
+      }
+    } else if (imagesJson) {
+      // Handle JSON array of image URLs from frontend (backward compatibility)
+      try {
+        const parsedImages = typeof imagesJson === 'string' ? JSON.parse(imagesJson) : imagesJson;
+        const urls = Array.isArray(parsedImages) ? parsedImages : [];
+        // Only add if not already added from existingImages
+        urls.forEach(url => {
+          if (!newImageUrls.includes(url)) {
+            newImageUrls.push(url);
+          }
+        });
+      } catch (e) {
+        console.error('Error parsing images JSON:', e);
+      }
+    } else if (image !== undefined) {
+      // Backward compatibility: single image
+      if (image && !newImageUrls.includes(image)) {
+        newImageUrls.push(image);
       }
     }
     
@@ -156,8 +205,14 @@ exports.updateProduct = async (req, res) => {
     if (description !== undefined) product.description = description;
     if (price !== undefined) product.price = parseFloat(price);
     if (currency !== undefined) product.currency = currency;
-    if (imageUrl !== undefined) product.image = imageUrl;
     if (active !== undefined) product.active = active;
+    
+    // Update images if new ones were provided
+    if (newImageUrls.length > 0 || imagesJson !== undefined || image !== undefined) {
+      product.images = newImageUrls;
+      // Update primary image for backward compatibility
+      product.image = newImageUrls.length > 0 ? newImageUrls[0] : '';
+    }
     
     // Regenerate QR code if product ID or frontend URL might have changed
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';

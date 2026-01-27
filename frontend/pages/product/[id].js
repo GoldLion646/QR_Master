@@ -6,6 +6,63 @@ import Link from 'next/link';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
+function ProductImageGallery({ product }) {
+  const images = product.images && product.images.length > 0 
+    ? product.images 
+    : (product.image ? [product.image] : []);
+  const [selectedImage, setSelectedImage] = useState(0);
+
+  if (images.length === 0) {
+    return (
+      <div className="w-full max-w-md bg-white dark:bg-neutral-800 rounded-xl overflow-hidden shadow-lg border border-neutral-200 dark:border-neutral-700">
+        <div className="aspect-square bg-gradient-to-br from-neutral-100 dark:from-neutral-700 to-neutral-200 dark:to-neutral-800 flex items-center justify-center">
+          <svg className="w-24 h-24 text-neutral-400 dark:text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full max-w-md">
+      {/* Main Image */}
+      <div className="bg-white dark:bg-neutral-800 rounded-xl overflow-hidden shadow-lg border border-neutral-200 dark:border-neutral-700 mb-4">
+        <div className="aspect-square bg-neutral-100 dark:bg-neutral-700 flex items-center justify-center overflow-hidden">
+          <img 
+            src={images[selectedImage]} 
+            alt={`${product.name} - Image ${selectedImage + 1}`}
+            className="w-full h-full object-contain"
+          />
+        </div>
+      </div>
+      
+      {/* Thumbnail Gallery */}
+      {images.length > 1 && (
+        <div className="grid grid-cols-4 gap-2">
+          {images.map((img, index) => (
+            <button
+              key={index}
+              onClick={() => setSelectedImage(index)}
+              className={`aspect-square rounded-lg overflow-hidden border-2 transition-all ${
+                selectedImage === index 
+                  ? 'border-accent ring-2 ring-accent/20' 
+                  : 'border-neutral-200 dark:border-neutral-600 hover:border-neutral-300 dark:hover:border-neutral-500'
+              }`}
+            >
+              <img 
+                src={img} 
+                alt={`Thumbnail ${index + 1}`}
+                className="w-full h-full object-cover"
+              />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ProductPage() {
   const router = useRouter();
   const { id } = router.query;
@@ -39,10 +96,10 @@ export default function ProductPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-900 via-neutral-800 to-neutral-900 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800 flex items-center justify-center">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-          <p className="mt-4 text-neutral-400">Loading product...</p>
+          <p className="mt-4 text-neutral-600 dark:text-neutral-400">Loading product...</p>
         </div>
       </div>
     );
@@ -50,16 +107,16 @@ export default function ProductPage() {
 
   if (error || !product) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-900 via-neutral-800 to-neutral-900">
+      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <Link href="/" className="inline-flex items-center text-primary hover:text-accent mb-8">
+          <Link href="/" className="inline-flex items-center text-primary hover:text-accent-dark dark:hover:text-accent-light mb-8">
             <svg className="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
             Back to Home
           </Link>
-          <div className="bg-neutral-800 rounded-xl p-12 shadow-lg border border-primary text-center">
-            <p className="text-neutral-300 mb-6">{error || 'Product not found'}</p>
+          <div className="bg-white dark:bg-neutral-800 rounded-xl p-12 shadow-lg border border-neutral-200 dark:border-neutral-700 text-center">
+            <p className="text-neutral-700 dark:text-neutral-300 mb-6">{error || 'Product not found'}</p>
             <Link href="/" className="inline-block px-6 py-2.5 bg-accent text-white rounded-lg font-medium hover:bg-accent-dark transition-colors">
               Return to Home
             </Link>
@@ -72,11 +129,11 @@ export default function ProductPage() {
   const qrData = `${typeof window !== 'undefined' ? window.location.origin : ''}/pay/${id}`;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-900 via-neutral-800 to-neutral-900">
+    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800">
       {/* Header */}
-      <header className="bg-neutral-800 shadow-xl sticky top-0 z-50 border-b-2 border-primary">
+      <header className="bg-white dark:bg-neutral-800 shadow-md sticky top-0 z-50 border-b-2 border-primary">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <Link href="/" className="inline-flex items-center text-primary hover:text-accent font-medium">
+          <Link href="/" className="inline-flex items-center text-primary hover:text-accent-dark font-medium">
             <svg className="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
@@ -88,48 +145,31 @@ export default function ProductPage() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          {/* Product Image */}
+          {/* Product Images */}
           <div className="flex flex-col items-center lg:items-start">
-            <div className="w-full max-w-md bg-neutral-800 rounded-xl overflow-hidden shadow-lg border border-neutral-700">
-              {product.image && (
-                <div className="aspect-square bg-neutral-700 flex items-center justify-center overflow-hidden">
-                  <img 
-                    src={product.image} 
-                    alt={product.name}
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-              )}
-              {!product.image && (
-                <div className="aspect-square bg-gradient-to-br from-neutral-700 to-neutral-600 flex items-center justify-center">
-                  <svg className="w-24 h-24 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                </div>
-              )}
-            </div>
+            <ProductImageGallery product={product} />
           </div>
 
           {/* Product Details */}
           <div className="flex flex-col">
-            <h1 className="heading-lg mb-4 text-white">{product.name}</h1>
+            <h1 className="heading-lg mb-4 dark:text-neutral-100">{product.name}</h1>
             
-            <p className="body-lg text-neutral-300 mb-8 pb-8 border-b border-neutral-700">
+            <p className="body-lg text-neutral-600 dark:text-neutral-400 mb-8 pb-8 border-b border-neutral-300 dark:border-neutral-700">
               {product.description || 'High-quality product'}
             </p>
 
             {/* Price */}
             <div className="mb-12">
-              <p className="label-text mb-2 text-neutral-400">Price</p>
+              <p className="label-text mb-2 text-neutral-600 dark:text-neutral-400">Price</p>
               <p className="text-4xl font-bold text-accent">
                 {product.currency} ${product.price.toFixed(2)}
               </p>
             </div>
 
             {/* QR Code Section */}
-            <div className="bg-neutral-800 rounded-xl p-8 shadow-lg border border-primary mb-8">
-              <h3 className="heading-sm mb-6 text-center text-white">Scan to Purchase</h3>
-              <div className="flex justify-center mb-6 p-6 bg-neutral-700 rounded-lg">
+            <div className="bg-white dark:bg-neutral-800 rounded-xl p-8 shadow-lg border border-neutral-200 dark:border-neutral-700 mb-8">
+              <h3 className="heading-sm mb-6 text-center dark:text-neutral-100">Scan to Purchase</h3>
+              <div className="flex justify-center mb-6 p-6 bg-neutral-100 dark:bg-neutral-700 rounded-lg">
                 <QRCodeSVG 
                   value={qrData} 
                   size={256}
@@ -138,7 +178,7 @@ export default function ProductPage() {
                   className="w-64 h-64"
                 />
               </div>
-              <p className="text-center body-sm text-neutral-400">
+              <p className="text-center body-sm text-neutral-600 dark:text-neutral-400">
                 Scan this QR code with your phone to proceed to checkout instantly
               </p>
             </div>
@@ -155,10 +195,10 @@ export default function ProductPage() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-neutral-900 text-white mt-16 border-t border-primary">
+      <footer className="bg-primary dark:bg-neutral-800 text-white mt-16 border-t-4 border-accent">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="border-t border-neutral-700 pt-8">
-            <p className="text-neutral-400 text-sm text-center">
+          <div className="border-t border-blue-400 dark:border-neutral-700 pt-8">
+            <p className="text-blue-100 dark:text-neutral-400 text-sm text-center">
               &copy; 2024 QR Master. All rights reserved.
             </p>
           </div>

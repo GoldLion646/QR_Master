@@ -12,11 +12,11 @@ router.get('/qr/:qrCode', productController.getProductByQR);
 // Get product by ID
 router.get('/:id', productController.getProductById);
 
-// Create product (with file upload support)
-router.post('/', upload.single('image'), productController.createProduct);
+// Create product (with file upload support - multiple images)
+router.post('/', upload.array('images', 10), productController.createProduct);
 
-// Update product (with file upload support)
-router.put('/:id', upload.single('image'), productController.updateProduct);
+// Update product (with file upload support - multiple images)
+router.put('/:id', upload.array('images', 10), productController.updateProduct);
 
 // Delete product
 router.delete('/:id', productController.deleteProduct);

@@ -35,31 +35,31 @@ export default function PaymentSuccess() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-900 via-neutral-800 to-neutral-900 flex items-center justify-center">
+    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
       <div className="max-w-md w-full px-4">
-        <div className="bg-neutral-800 rounded-xl p-8 shadow-lg border border-primary text-center">
+        <div className="bg-white rounded-xl p-8 shadow-lg border border-neutral-200 text-center">
           <div className="mb-6">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-green-900/30 border border-green-700 rounded-full">
-              <svg className="w-8 h-8 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-green-50 border border-green-300 rounded-full">
+              <svg className="w-8 h-8 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
             </div>
           </div>
-          <h1 className="text-3xl font-bold text-white mb-2">Payment Successful!</h1>
-          <p className="text-neutral-300 mb-6">
+          <h1 className="text-3xl font-bold text-primary mb-2">Payment Successful!</h1>
+          <p className="text-neutral-600 mb-6">
             Your payment has been processed successfully.
           </p>
           {orderId && (
-            <p className="text-neutral-400 text-sm mb-6">
+            <p className="text-neutral-600 text-sm mb-6">
               Order ID: <span className="font-mono text-accent">{orderId}</span>
             </p>
           )}
           {order && order.customerEmail && (
-            <p className="text-neutral-400 text-sm mb-4">
+            <p className="text-neutral-600 text-sm mb-4">
               Receipt sent to: <span className="text-accent">{order.customerEmail}</span>
             </p>
           )}
-          <p className="text-neutral-400 mb-8">
+          <p className="text-neutral-600 mb-8">
             {order?.customerEmail 
               ? 'A digital receipt has been sent to your email address.'
               : 'Thank you for your purchase. You will receive a confirmation email shortly.'}
@@ -67,7 +67,7 @@ export default function PaymentSuccess() {
           <div className="space-y-3">
             <button
               onClick={handleViewReceipt}
-              className="w-full px-6 py-2.5 bg-neutral-700 text-white rounded-lg font-medium hover:bg-neutral-600 transition-colors"
+              className="w-full px-6 py-2.5 bg-neutral-200 text-neutral-700 rounded-lg font-medium hover:bg-neutral-300 transition-colors"
             >
               View Digital Receipt
             </button>

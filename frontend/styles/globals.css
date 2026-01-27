@@ -22,15 +22,15 @@
     font-family: inherit;
   }
 
-  /* Premium Digital Theme - Dark Cyan & Hot Pink */
+  /* Contemporary Trust Theme - Steel Blue, Emerald Green & Cyan */
   :root {
-    --color-primary: #008B8B;
-    --color-primary-light: #20A9A9;
-    --color-primary-dark: #006060;
-    --color-accent: #FF1493;
-    --color-accent-light: #FF69B4;
-    --color-accent-dark: #C71585;
-    --color-secondary: #5A7C8C;
+    --color-primary: #1B5E9F;
+    --color-primary-light: #3B7DB9;
+    --color-primary-dark: #0F3D6F;
+    --color-accent: #10B981;
+    --color-accent-light: #34D399;
+    --color-accent-dark: #059669;
+    --color-secondary: #06B6D4;
     --color-success: #00D9A3;
     --color-warning: #FFB800;
     --color-error: #FF4757;
@@ -44,6 +44,48 @@
     --color-neutral-700: #2D3748;
     --color-neutral-800: #1A202C;
     --color-neutral-900: #0F1419;
+
+    /* Enhanced Design Tokens */
+    --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+    --shadow-glow: 0 0 20px rgba(16, 185, 129, 0.3);
+    --shadow-glow-blue: 0 0 20px rgba(27, 94, 159, 0.2);
+
+    /* Gradient Definitions */
+    --gradient-primary: linear-gradient(135deg, #1B5E9F 0%, #3B7DB9 100%);
+    --gradient-accent: linear-gradient(135deg, #10B981 0%, #34D399 100%);
+    --gradient-secondary: linear-gradient(135deg, #06B6D4 0%, #22D3EE 100%);
+    --gradient-warm: linear-gradient(135deg, #FFB800 0%, #FFC533 100%);
+
+    /* Spacing Token */
+    --spacing-card-padding: 1.5rem;
+
+    /* Light mode background & text */
+    --bg-primary: #FFFFFF;
+    --bg-secondary: #F5F7FA;
+    --text-primary: #0F1419;
+    --text-secondary: #4A5568;
+  }
+
+  /* Dark mode colors */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #0F1419;
+      --bg-secondary: #1A202C;
+      --text-primary: #F5F7FA;
+      --text-secondary: #C4CCDB;
+      
+      /* Adjusted shadows for dark mode */
+      --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.4), 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+      --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+      --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    }
   }
 
   @theme inline {
@@ -71,20 +113,21 @@
 }
 
 @layer components {
+  /* Typography */
   .heading-xl {
-    @apply text-4xl font-bold tracking-tight text-neutral-900;
+    @apply text-4xl font-bold tracking-tight text-primary;
   }
 
   .heading-lg {
-    @apply text-3xl font-bold tracking-tight text-neutral-900;
+    @apply text-3xl font-bold tracking-tight text-primary;
   }
 
   .heading-md {
-    @apply text-2xl font-semibold tracking-tight text-neutral-900;
+    @apply text-2xl font-semibold tracking-tight text-primary;
   }
 
   .heading-sm {
-    @apply text-xl font-semibold tracking-tight text-neutral-900;
+    @apply text-xl font-semibold tracking-tight text-primary;
   }
 
   .body-lg {
@@ -102,4 +145,114 @@
   .label-text {
     @apply text-sm font-medium text-neutral-700;
   }
+}
+
+/* Enhanced Card Styles - CSS only (not using @apply for Tailwind v4 compatibility) */
+.card {
+  position: relative;
+  background-color: var(--bg-primary);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  transition: all 0.3s;
+  border: 1px solid var(--color-neutral-200);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-primary);
+}
+
+@media (prefers-color-scheme: dark) {
+  .card {
+    border-color: var(--color-neutral-800);
+  }
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--gradient-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 1;
+}
+
+.card:hover {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-xl);
+  transform: translateY(-4px);
+}
+
+.card:hover::before {
+  transform: scaleX(1);
+}
+
+.card:active {
+  transform: translateY(-2px);
+}
+
+.card-elevated {
+  box-shadow: var(--shadow-lg);
+}
+
+.card-elevated:hover {
+  box-shadow: var(--shadow-2xl);
+}
+
+.card-compact {
+  padding: 1rem;
+}
+
+.card-default {
+  /* inherits all card styles */
+}
+
+.card-product {
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-product:hover {
+  border-color: var(--color-accent);
+  box-shadow: 0 20px 40px rgba(16, 185, 129, 0.15);
+}
+
+/* Price Badge */
+.price-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  background-image: var(--gradient-accent);
+  color: white;
+  letter-spacing: -0.01em;
+}
+
+/* Accent Bar */
+.accent-bar {
+  position: relative;
+}
+
+.accent-bar::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--gradient-accent);
+  border-radius: 2px;
+}
+
+/* Smooth Transitions */
+.transition-smooth {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.transition-smooth-fast {
+  transition: all 0.2s ease-out;
 }
