@@ -61,12 +61,23 @@ export default function GooglePayButton({ product, orderId, clientSecret, onSucc
     }
   };
 
+  if (!stripe) {
+    return (
+      <div className="bg-red-50 dark:bg-red-950 border border-red-300 dark:border-red-800 rounded-lg p-6">
+        <p className="text-red-700 dark:text-red-200">Stripe is not available. Please configure Stripe to use Google Pay.</p>
+      </div>
+    );
+  }
+
   return (
     <form onSubmit={handleSubmit} className={styles.paymentForm}>
       <PaymentElement 
         options={{
           paymentMethodTypes: ['card', 'google_pay'],
           layout: 'tabs'
+        }}
+        onReady={() => {
+          // Payment element is ready
         }}
       />
       {error && <div className={styles.error}>{error}</div>}

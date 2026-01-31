@@ -25,9 +25,7 @@ if (!fs.existsSync(uploadsDir)) {
 
 // Serve uploaded files statically
 app.use('/uploads', express.static(uploadsDir));
-app.get('/health', (req, res) => {
-  res.status(200).send('OK');
-});
+
 // Database connection
 const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/qrtp-shop';
 mongoose.connect(mongoUri)
@@ -80,5 +78,4 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
-
 

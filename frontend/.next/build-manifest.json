@@ -5,8 +5,8 @@
   "devFiles": [],
   "ampDevFiles": [],
   "lowPriorityFiles": [
-    "static/s_EW-TaUZjQe8ArwvxxVr/_buildManifest.js",
-    "static/s_EW-TaUZjQe8ArwvxxVr/_ssgManifest.js"
+    "static/8mneztZujfwbfu2Dc_Udu/_buildManifest.js",
+    "static/8mneztZujfwbfu2Dc_Udu/_ssgManifest.js"
   ],
   "rootMainFiles": [],
   "pages": {
@@ -37,7 +37,7 @@
       "static/chunks/main-4b423ec82b590a3f.js",
       "static/chunks/66-91759574cce36746.js",
       "static/chunks/664-d254d21a6fe56bff.js",
-      "static/chunks/pages/admin-4f5f0789b3fdab35.js"
+      "static/chunks/pages/admin-f32c6f14abd08ba5.js"
     ],
     "/admin/addProduct": [
       "static/chunks/webpack-59c5c889f52620d6.js",
@@ -45,7 +45,7 @@
       "static/chunks/main-4b423ec82b590a3f.js",
       "static/chunks/66-91759574cce36746.js",
       "static/chunks/664-d254d21a6fe56bff.js",
-      "static/chunks/pages/admin/addProduct-b75a59f14a20903d.js"
+      "static/chunks/pages/admin/addProduct-928357b0721573c3.js"
     ],
     "/pay/[id]": [
       "static/chunks/webpack-59c5c889f52620d6.js",
@@ -54,7 +54,7 @@
       "static/chunks/66-91759574cce36746.js",
       "static/chunks/415-d3bbfefc7e30c4ae.js",
       "static/css/964c402cd0b15cfb.css",
-      "static/chunks/pages/pay/[id]-7113bb0dc783ecca.js"
+      "static/chunks/pages/pay/[id]-dfac69cf1cf1e00a.js"
     ],
     "/payment-success": [
       "static/chunks/webpack-59c5c889f52620d6.js",

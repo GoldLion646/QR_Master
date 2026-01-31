@@ -112,7 +112,11 @@ export default function AdminPanel() {
         });
       }
 
-      await axios.put(`${API_URL}/products/${editingProduct._id}`, submitData);
+      await axios.put(`${API_URL}/products/${editingProduct._id}`, submitData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
       
       setSuccess('Product updated successfully!');
       setFormData({ name: '', description: '', price: '', currency: 'USD', image: '', active: true });

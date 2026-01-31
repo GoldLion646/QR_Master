@@ -451,6 +451,7 @@ exports.getReceipt = async (req, res) => {
 
 // Webhook handler for Stripe
 exports.handleStripeWebhook = async (req, res) => {
+  console.log('Received Stripe webhook');
   if (!stripe) {
     return res.status(500).json({ error: 'Stripe is not configured.' });
   }

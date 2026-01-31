@@ -1,8 +1,6 @@
 const Product = require('../models/Product');
 const QRCode = require('qrcode');
-const { resizeImage } = require('../utils/imageResize');
-const path = require('path');
-const fs = require('fs');
+const { uploadToCloudinary, deleteFromCloudinary } = require('../utils/cloudinary');
 
 // Get all products
 exports.getAllProducts = async (req, res) => {
@@ -58,31 +56,40 @@ exports.createProduct = async (req, res) => {
       return res.status(400).json({ error: 'Name and price are required' });
     }
     
+    // Debug: Log request info
+    console.log('Create product request:', {
+      hasFiles: !!req.files,
+      filesCount: req.files?.length || 0,
+      bodyKeys: Object.keys(req.body)
+    });
+    
     // Handle multiple file uploads if present
     let imageUrls = [];
-    const backendUrl = process.env.BACKEND_URL || 'http://localhost:5000';
     
     if (req.files && req.files.length > 0) {
-      // Process each uploaded file
+      // Upload each file to Cloudinary
       for (const file of req.files) {
         try {
-          const tempPath = file.path;
-          const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-          const resizedPath = path.join(path.dirname(tempPath), `product-${uniqueSuffix}.jpg`);
+          // Validate file buffer exists
+          if (!file.buffer) {
+            console.error('File buffer is missing for file:', file.originalname);
+            throw new Error(`File buffer is missing for ${file.originalname}`);
+          }
           
-          const finalPath = await resizeImage(tempPath, resizedPath);
+          console.log(`Uploading ${file.originalname} to Cloudinary...`);
+          const result = await uploadToCloudinary(file.buffer, 'qr-master/products');
           
-          const filename = path.basename(finalPath);
-          imageUrls.push(`${backendUrl}/uploads/${filename}`);
+          if (!result || !result.secure_url) {
+            throw new Error('Cloudinary upload succeeded but no URL returned');
+          }
+          
+          console.log(`Successfully uploaded ${file.originalname}: ${result.secure_url}`);
+          imageUrls.push(result.secure_url);
         } catch (error) {
-          console.error('Error processing image:', error);
-          // If resize fails, use original file
-          const originalExt = path.extname(file.originalname).toLowerCase();
-          const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-          const fallbackPath = path.join(path.dirname(file.path), `product-${uniqueSuffix}${originalExt || '.jpg'}`);
-          fs.copyFileSync(file.path, fallbackPath);
-          fs.unlinkSync(file.path);
-          imageUrls.push(`${backendUrl}/uploads/${path.basename(fallbackPath)}`);
+          console.error('Error uploading image to Cloudinary:', error);
+          return res.status(500).json({ 
+            error: `Failed to upload image ${file.originalname}: ${error.message}` 
+          });
         }
       }
     } else if (imagesJson) {
@@ -142,7 +149,6 @@ exports.updateProduct = async (req, res) => {
       return res.status(404).json({ error: 'Product not found' });
     }
     
-    const backendUrl = process.env.BACKEND_URL || 'http://localhost:5000';
     let newImageUrls = [];
     
     // First, add existing images that user wants to keep
@@ -157,26 +163,29 @@ exports.updateProduct = async (req, res) => {
     
     // Handle multiple file uploads if present
     if (req.files && req.files.length > 0) {
-      // Process each uploaded file
+      // Upload each file to Cloudinary
       for (const file of req.files) {
         try {
-          const tempPath = file.path;
-          const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-          const resizedPath = path.join(path.dirname(tempPath), `product-${uniqueSuffix}.jpg`);
+          // Validate file buffer exists
+          if (!file.buffer) {
+            console.error('File buffer is missing for file:', file.originalname);
+            throw new Error(`File buffer is missing for ${file.originalname}`);
+          }
           
-          const finalPath = await resizeImage(tempPath, resizedPath);
+          console.log(`Uploading ${file.originalname} to Cloudinary...`);
+          const result = await uploadToCloudinary(file.buffer, 'qr-master/products');
           
-          const filename = path.basename(finalPath);
-          newImageUrls.push(`${backendUrl}/uploads/${filename}`);
+          if (!result || !result.secure_url) {
+            throw new Error('Cloudinary upload succeeded but no URL returned');
+          }
+          
+          console.log(`Successfully uploaded ${file.originalname}: ${result.secure_url}`);
+          newImageUrls.push(result.secure_url);
         } catch (error) {
-          console.error('Error processing image:', error);
-          // If resize fails, use original file
-          const originalExt = path.extname(file.originalname).toLowerCase();
-          const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-          const fallbackPath = path.join(path.dirname(file.path), `product-${uniqueSuffix}${originalExt || '.jpg'}`);
-          fs.copyFileSync(file.path, fallbackPath);
-          fs.unlinkSync(file.path);
-          newImageUrls.push(`${backendUrl}/uploads/${path.basename(fallbackPath)}`);
+          console.error('Error uploading image to Cloudinary:', error);
+          return res.status(500).json({ 
+            error: `Failed to upload image ${file.originalname}: ${error.message}` 
+          });
         }
       }
     } else if (imagesJson) {
@@ -209,6 +218,22 @@ exports.updateProduct = async (req, res) => {
     
     // Update images if new ones were provided
     if (newImageUrls.length > 0 || imagesJson !== undefined || image !== undefined) {
+      // Delete old images from Cloudinary that are no longer in use
+      const oldImages = product.images || [];
+      const imagesToDelete = oldImages.filter(oldImg => !newImageUrls.includes(oldImg));
+      
+      // Delete old images from Cloudinary (only if they're Cloudinary URLs)
+      for (const oldImg of imagesToDelete) {
+        if (oldImg && oldImg.includes('cloudinary.com')) {
+          try {
+            await deleteFromCloudinary(oldImg);
+          } catch (error) {
+            console.error('Error deleting old image from Cloudinary:', error);
+            // Continue even if deletion fails
+          }
+        }
+      }
+      
       product.images = newImageUrls;
       // Update primary image for backward compatibility
       product.image = newImageUrls.length > 0 ? newImageUrls[0] : '';

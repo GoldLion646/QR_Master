@@ -79,7 +79,11 @@ export default function AddProduct() {
         submitData.append('images', file);
       });
 
-      await axios.post(`${API_URL}/products`, submitData);
+      await axios.post(`${API_URL}/products`, submitData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
       
       setSuccess('Product created successfully!');
       setFormData({ name: '', description: '', price: '', currency: 'USD', image: '', active: true });

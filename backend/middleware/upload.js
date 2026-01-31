@@ -1,26 +1,8 @@
 const multer = require('multer');
 const path = require('path');
-const fs = require('fs');
 
-// Create uploads directory if it doesn't exist
-const uploadsDir = path.join(__dirname, '../uploads');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
-
-// Configure multer for file uploads (store temporarily)
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, uploadsDir);
-  },
-  filename: (req, file, cb) => {
-    // Generate unique filename with timestamp
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    const ext = path.extname(file.originalname);
-    // Store as temp file first, will be resized and renamed
-    cb(null, 'temp-' + uniqueSuffix + ext);
-  }
-});
+// Configure multer for memory storage (files will be uploaded to Cloudinary)
+const storage = multer.memoryStorage();
 
 // File filter - only allow images
 const fileFilter = (req, file, cb) => {
@@ -29,8 +11,10 @@ const fileFilter = (req, file, cb) => {
   const mimetype = allowedTypes.test(file.mimetype);
 
   if (extname && mimetype) {
+    console.log(`File accepted: ${file.originalname}, mimetype: ${file.mimetype}`);
     return cb(null, true);
   } else {
+    console.log(`File rejected: ${file.originalname}, mimetype: ${file.mimetype}`);
     cb(new Error('Only image files are allowed (jpeg, jpg, png, gif, webp)'));
   }
 };
@@ -38,7 +22,7 @@ const fileFilter = (req, file, cb) => {
 const upload = multer({
   storage: storage,
   limits: {
-    fileSize: 5 * 1024 * 1024 // 5MB limit
+    fileSize: 10 * 1024 * 1024 // 10MB limit (increased for Cloudinary)
   },
   fileFilter: fileFilter
 });

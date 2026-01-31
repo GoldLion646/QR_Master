@@ -11,8 +11,18 @@ import GooglePayButton from '../../components/GooglePayButton';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
+// Initialize Stripe only if valid key is provided
 const stripeKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
-const stripePromise = stripeKey && stripeKey.startsWith('pk_') ? loadStripe(stripeKey) : null;
+let stripePromise = null;
+
+if (stripeKey && stripeKey.startsWith('pk_') && stripeKey.length > 20) {
+  try {
+    stripePromise = loadStripe(stripeKey);
+  } catch (error) {
+    console.warn('Failed to initialize Stripe:', error);
+    stripePromise = null;
+  }
+}
 
 function CheckoutForm({ product, orderId, clientSecret }) {
   const stripe = useStripe();
@@ -23,7 +33,10 @@ function CheckoutForm({ product, orderId, clientSecret }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!stripe || !elements) return;
+    if (!stripe || !elements) {
+      setError('Payment system is not ready. Please wait a moment and try again.');
+      return;
+    }
 
     setLoading(true);
     setError(null);
@@ -49,14 +62,18 @@ function CheckoutForm({ product, orderId, clientSecret }) {
         setLoading(false);
       }
     } catch (err) {
-      setError(err.message || 'An error occurred');
+      setError(err.message || 'An error occurred during payment processing');
       setLoading(false);
     }
   };
 
   return (
     <form onSubmit={handleSubmit} className="bg-white dark:bg-neutral-800 rounded-xl p-8 shadow-lg border border-neutral-200 dark:border-neutral-700">
-      <PaymentElement />
+      <PaymentElement 
+        options={{
+          paymentMethodTypes: ['card'], // Only load card to avoid Google Pay/Apple Pay manifest errors when Stripe isn't configured
+        }}
+      />
       {error && (
         <div className="mt-6 p-4 bg-red-50 dark:bg-red-950 border border-red-300 dark:border-red-800 rounded-lg">
           <p className="text-red-700 dark:text-red-200 text-sm font-medium">{error}</p>
@@ -133,6 +150,12 @@ export default function PaymentPage() {
   };
 
   const handlePaymentProviderSelect = async (provider) => {
+    // Check if Stripe is required but not configured
+    if ((provider === 'stripe' || provider === 'applepay' || provider === 'googlepay') && !stripePromise) {
+      setError('Stripe is not configured. Please set NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY in your environment variables.');
+      return;
+    }
+
     setPaymentProvider(provider);
     setLoading(true);
     setError(null);
@@ -181,6 +204,12 @@ export default function PaymentPage() {
     <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <h1 className="text-4xl font-bold text-center mb-12 text-primary dark:text-neutral-100">Complete Your Purchase</h1>
+
+        {error && (
+          <div className="mb-6 max-w-2xl mx-auto p-4 bg-red-50 dark:bg-red-950 border border-red-300 dark:border-red-800 rounded-lg">
+            <p className="text-red-700 dark:text-red-200 font-medium">{error}</p>
+          </div>
+        )}
 
         <div className="bg-white dark:bg-neutral-800 rounded-xl p-8 sm:p-10 shadow-lg border border-neutral-200 dark:border-neutral-700 mb-12 max-w-2xl mx-auto">
           <div className="flex items-start gap-6 sm:gap-8 mb-8">
